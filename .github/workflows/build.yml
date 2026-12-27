@@ -1,5 +1,5 @@
 
-name: Build AARJAY Digital Diary V2
+name: Build AARJAY Digital Diary V3
 
 on:
   workflow_dispatch:
@@ -7,13 +7,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Extract V2 project
-        run: unzip -o AARJAY_DigitalDiary_V2_Project.zip
+      - uses: actions/checkout@v4
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -21,20 +16,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Extract V3 project
+        run: |
+          unzip -o AARJAY_DigitalDiary_V3_Project.zip -d v3
+          cp -a v3/AARJAY_DigitalDiary_V3/. .
+
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
-      - name: Fix Material3 experimental API
-        run: |
-          sed -i '1i @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)' app/src/main/java/com/digitaldiary/app/MainActivity.kt
 
       - name: Build APK
         run: gradle assembleDebug --no-daemon
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: AARJAY-DigitalDiary-V2-APK
+          name: AARJAY-DigitalDiary-V3-APK
           path: app/build/outputs/apk/debug/*.apk
