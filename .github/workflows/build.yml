@@ -26,6 +26,10 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Fix Material3 experimental API
+        run: |
+          sed -i '1i @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)' app/src/main/java/com/digitaldiary/app/MainActivity.kt
+
       - name: Build APK
         run: gradle assembleDebug --no-daemon
 
