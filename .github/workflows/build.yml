@@ -127,10 +127,12 @@ jobs:
                   manifest.write_text(m)
           EOF
 
-      - name: Build APK
+      -       - name: Build APK
         run: |
           cd DigitalDiaryAndroid
-          ./gradlew assembleDebug
+          gradle wrapper --gradle-version 8.9
+          ./gradlew assembleDebug --no-daemon
+
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
