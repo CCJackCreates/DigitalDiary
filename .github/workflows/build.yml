@@ -23,29 +23,20 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Fix JVM target & add Splash + AARJAY Studios copyright
+      - name: Fix JVM target & add Splash + AARJAY Studios
         run: |
           python3 - <<'EOF'
           from pathlib import Path
 
-          gradle_file = Path("DigitalDiaryAndroid/app/build.gradle.kts")
-          if gradle_file.exists():
-              g = gradle_file.read_text()
-              g = g.replace("JavaVersion.VERSION_1_8", "JavaVersion.VERSION_17")
-              g = g.replace('jvmTarget = "1.8"', 'jvmTarget = "17"')
-              if "compileOptions" not in g:
-                  g += """
-          android {
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-              kotlinOptions {
-                  jvmTarget = "17"
-              }
-          }
-          """
-              gradle_file.write_text(g)
+          gradle_kts = Path("DigitalDiaryAndroid/app/build.gradle.kts")
+          if gradle_kts.exists():
+              txt = gradle_kts.read_text()
+              txt = txt.replace("JavaVersion.VERSION_1_8", "JavaVersion.VERSION_17")
+              txt = txt.replace("VERSION_1_8", "VERSION_17")
+              txt = txt.replace('jvmTarget = "1.8"', 'jvmTarget = "17"')
+              if "kotlinOptions" not in txt:
+                  txt += '\nandroid { kotlinOptions { jvmTarget = "17" } }\n'
+              gradle_kts.write_text(txt)
 
           splash = Path("DigitalDiaryAndroid/app/src/main/java/com/digitaldiary/app/SplashActivity.kt")
           splash.parent.mkdir(parents=True, exist_ok=True)
@@ -76,7 +67,7 @@ jobs:
                       gravity = Gravity.CENTER
                   }
 
-                  val copyright = TextView(this).apply {
+                  val footer = TextView(this).apply {
                       text = "© 2026 AARJAY Studios"
                       setTextColor(Color.parseColor("#A0A0A0"))
                       textSize = 12f
@@ -92,7 +83,7 @@ jobs:
                       FrameLayout.LayoutParams.WRAP_CONTENT,
                       Gravity.CENTER
                   ))
-                  root.addView(copyright)
+                  root.addView(footer)
                   setContentView(root)
 
                   Handler(Looper.getMainLooper()).postDelayed({
@@ -109,30 +100,19 @@ jobs:
               if "SplashActivity" not in m:
                   m = m.replace(
                       "</application>",
-                      """    <activity android:name=".SplashActivity" android:exported="true">
-                  <intent-filter>
-                      <action android:name="android.intent.action.MAIN" />
-                      <category android:name="android.intent.category.LAUNCHER" />
-                  </intent-filter>
-              </activity>
-          </application>"""
+                      '    <activity android:name=".SplashActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>\n</application>'
                   )
                   m = m.replace(
-                      """<intent-filter>
-                      <action android:name="android.intent.action.MAIN" />
-                      <category android:name="android.intent.category.LAUNCHER" />
-                  </intent-filter>""",
+                      '<intent-filter>\n                <action android:name="android.intent.action.MAIN" />\n                <category android:name="android.intent.category.LAUNCHER" />\n            </intent-filter>',
                       ""
                   )
                   manifest.write_text(m)
           EOF
 
-      -       - name: Build APK
+      - name: Build APK
         run: |
           cd DigitalDiaryAndroid
-          gradle wrapper --gradle-version 8.9
-          ./gradlew assembleDebug --no-daemon
-
+          gradle assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
